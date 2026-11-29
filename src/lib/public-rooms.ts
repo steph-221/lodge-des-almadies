@@ -76,7 +76,7 @@ export function equipmentFor(slug: string, types: PublicType[], lang: Lang = 'fr
 export function pricesFor(slug: string, types: PublicType[], lang: Lang = 'fr', tr: (fr: string) => string = (s) => s): { label: string; fcfa: number }[] | null {
   const pick = typesFor(slug, types);
   if (!pick.length) return null;
-  return pick.map((t) => ({ label: [typeName(t, lang), `${lang === 'en' ? 'Building' : 'bâtiment'} ${t.building}`, tr(t.view)].filter(Boolean).join(' · '), fcfa: t.fcfa }));
+  return pick.map((t) => ({ label: [typeName(t, lang), `${lang === 'en' ? 'Building' : lang === 'es' ? 'edificio' : 'bâtiment'} ${t.building}`, tr(t.view)].filter(Boolean).join(' · '), fcfa: t.fcfa }));
 }
 
 // Nom d'un type dans la langue demandée (retombe sur le français si le nom anglais n'est pas saisi).

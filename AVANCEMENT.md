@@ -15,6 +15,10 @@ Le site a été refondu le 05/11. Depuis le 17/11, le module « services hôtel 
 - Créer la branche Neon par aperçu Vercel.
 
 ## Journal
+### 2026-11-29 (mise en ligne, réunion du 28/11)
+- Espagnol sous `/es/` (adresses `/es/tarifas/`, `/es/seminarios/`, `/es/habitaciones/…`, `/es/restaurante/`, `/es/servicios/`, `/es/contacto/`), dictionnaire `src/i18n/es.json`, sélecteur FR | EN | ES, `hreflang` et plan du site à trois langues. Admin > onglet « Traductions » : choix de la langue (EN ou ES). Les noms de types de chambre de la base restent en français en espagnol (pas de colonne espagnole). Page client QR `/c/` inchangée (FR/EN).
+- Page et onglet Boutique supprimés (les anciennes adresses redirigent vers Services) ; ils sont aussi retirés du contenu déjà enregistré dans l'admin. Séminaires placé avant le Restaurant (menu, accueil, services). Restaurant L'ENVERS présenté comme indépendant (restaurant d'Yve).
+- Bouton WhatsApp flottant : numéro dans admin > Réglages (chiffres, ex. 221771234567) ; tant qu'il est vide, le bouton n'apparaît pas.
 ### 2026-11-27 (suite)
 - Prix sur une seule ligne sur /tarifs/ et les pages chambres (« 49 000 FCFA ≈ 75 € » ne se coupe plus, c'est le libellé qui passe à la ligne).
 - Nombre de personnes par chambre : migration 0012 (`rooms.base_capacity` et `max_capacity`, vides = comme le type). Réglable dans la fiche chambre du back-office (2/2 sans lit supplémentaire, 2/3 avec, 3/3 chambre triple). Le contrôle de capacité des séjours et la page client du QR code utilisent la capacité effective.

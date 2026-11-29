@@ -5,11 +5,11 @@ import { langOf, localePath, makeT } from '../lib/i18n';
 const lang = langOf(Astro.url);
 const t = makeT(lang);
 const L = (h: string) => localePath(lang, h);
-const { home, rooms, faq, hotel, restaurant, seminaire, boutiques } = await getContent(lang);
+const { home, rooms, faq, hotel, restaurant, seminaire } = await getContent(lang);
 const webp = (u: string) => (/^\/img\/.+\.jpg$/.test(u) ? u.replace(/\.jpg$/, '.webp') : null);
 const slides = home.carousel.length ? home.carousel : [home.heroImage];
 const svc = (href: string) => home.services.find((s) => s.href === L(href));
-const sem = svc('/seminaires/'), resto = svc('/restaurant/'), shop = svc('/boutiques/');
+const sem = svc('/seminaires/'), resto = svc('/restaurant/');
 const strip = ['g-apero', 'g-decor', 'svc-piscine', 'g-seminaires', 'p-049_DSC_2308'];
 ---
 <Base title={t('Lodge des Almadies | Hôtel Dakar | Restaurant | Séminaires | Piscine')}>
@@ -42,13 +42,6 @@ const strip = ['g-apero', 'g-decor', 'svc-piscine', 'g-seminaires', 'p-049_DSC_2
     </div>
   </section>
 
-  {resto && <section class="dark-sec" data-theme-section>
-    <div class="wrap split">
-      <div><span class="eyebrow">{t('Restaurant')}</span><h2>{t('Rendez-vous à L’ENVERS')}</h2><p>{restaurant.intro}</p><p>{restaurant.hours}</p><a class="link" href={L('/restaurant/')}>{t('Voir le restaurant')}</a></div>
-      <div class="photo"><img src={imgSrc(restaurant.images[1] ?? resto.img)} alt={t('Restaurant L’ENVERS')} loading="lazy" /></div>
-    </div>
-  </section>}
-
   {sem && <section>
     <div class="wrap split">
       <div class="photo"><img src={imgSrc(sem.img)} alt={t('Salle de séminaire')} loading="lazy" /></div>
@@ -56,10 +49,10 @@ const strip = ['g-apero', 'g-decor', 'svc-piscine', 'g-seminaires', 'p-049_DSC_2
     </div>
   </section>}
 
-  {shop && <section class="alt">
-    <div class="wrap split rev">
-      <div class="photo"><img src={imgSrc(shop.img)} alt={t('Boutiques')} loading="lazy" /></div>
-      <div><span class="eyebrow">{t('Boutiques')}</span><h2>{t('Créateurs africains')}</h2><p>{boutiques.intro} {boutiques.items.map((b) => `${b.name}${lang === 'en' ? ':' : ' :'} ${b.text}`).join(' ')}</p><a class="link" href={L('/boutiques/')}>{t('Découvrir les boutiques')}</a></div>
+  {resto && <section class="dark-sec" data-theme-section>
+    <div class="wrap split">
+      <div><span class="eyebrow">{t('Restaurant')}</span><h2>{t('Rendez-vous à L’ENVERS')}</h2><p>{restaurant.intro}</p><p>{restaurant.hours}</p><p><small>{t('Restaurant indépendant, géré par Yve au sein du Lodge des Almadies.')}</small></p><a class="link" href={L('/restaurant/')}>{t('Voir le restaurant')}</a></div>
+      <div class="photo"><img src={imgSrc(restaurant.images[1] ?? resto.img)} alt={t('Restaurant L’ENVERS')} loading="lazy" /></div>
     </div>
   </section>}
 

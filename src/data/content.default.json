@@ -7,7 +7,8 @@
     "email": "hotel@lodgedesalmadies.com",
     "restaurantPhone": "",
     "maps": "https://www.google.com/maps/place/Le+Lodge+des+Almadies/@14.7399266,-17.5150638,17z",
-    "tripadvisor": "https://www.tripadvisor.fr/Hotel_Review-g293831-d1554223-Reviews-Le_Lodge_des_Almadies-Dakar_Dakar_Region.html"
+    "tripadvisor": "https://www.tripadvisor.fr/Hotel_Review-g293831-d1554223-Reviews-Le_Lodge_des_Almadies-Dakar_Dakar_Region.html",
+    "whatsapp": ""
   },
   "booking": {
     "enabled": false,
@@ -38,18 +39,16 @@
       ]
     },
     {
+      "href": "/seminaires/",
+      "label": "Séminaires"
+    },
+    {
+      "href": "/restaurant/",
+      "label": "Restaurant L’ENVERS"
+    },
+    {
       "href": "/services/",
-      "label": "Services",
-      "children": [
-        {
-          "href": "/restaurant/",
-          "label": "Restaurant L’ENVERS"
-        },
-        {
-          "href": "/boutiques/",
-          "label": "Boutiques"
-        }
-      ]
+      "label": "Services"
     },
     {
       "href": "/tarifs/",
@@ -64,14 +63,6 @@
           "label": "Tarifs séminaire"
         }
       ]
-    },
-    {
-      "href": "/seminaires/",
-      "label": "Séminaires"
-    },
-    {
-      "href": "/boutiques/",
-      "label": "Boutique"
     },
     {
       "href": "/galerie/",
@@ -110,12 +101,6 @@
         "img": "svc-restaurant",
         "text": "Cuisine européenne et africaine, service en continu tous les jours, bar ouvert toute la journée.",
         "href": "/restaurant/"
-      },
-      {
-        "title": "Les boutiques",
-        "img": "svc-boutique",
-        "text": "LAPESCHARDIÈRE (bijoux faits main) et ZAMANI (créateurs et produits africains).",
-        "href": "/boutiques/"
       }
     ]
   },
@@ -133,7 +118,6 @@
       "Restaurant L’ENVERS et bar ouvert toute la journée",
       "Petit-déjeuner de 6 h à 10 h",
       "Une salle de séminaire de 70 m² (40 personnes)",
-      "2 boutiques",
       "Paiement : FCFA, euro, dollar, cartes Visa et Mastercard"
     ],
     "cards": [
@@ -141,11 +125,6 @@
         "title": "Restaurant L’ENVERS",
         "img": "svc-restaurant",
         "text": "Cuisine européenne et africaine, sur la terrasse au bord de la piscine. Service en continu tous les jours."
-      },
-      {
-        "title": "Boutiques",
-        "img": "svc-boutique",
-        "text": "LAPESCHARDIÈRE (bijoux faits main) et ZAMANI (créateurs, produits africains)."
       }
     ],
     "location": [
@@ -626,26 +605,6 @@
     {
       "src": "p-5-salle-de-seminaire4",
       "alt": "Salle de séminaire"
-    },
-    {
-      "src": "b-01",
-      "alt": "Les boutiques du Lodge"
-    },
-    {
-      "src": "b-02",
-      "alt": "Les boutiques du Lodge"
-    },
-    {
-      "src": "b-03",
-      "alt": "Les boutiques du Lodge"
-    },
-    {
-      "src": "b-04",
-      "alt": "Les boutiques du Lodge"
-    },
-    {
-      "src": "b-05",
-      "alt": "Les boutiques du Lodge"
     }
   ],
   "pageHeroes": {
@@ -658,22 +617,16 @@
     "intro": "Tout pour travailler et se reposer au même endroit.",
     "items": [
       {
-        "title": "Restaurant L’ENVERS",
-        "img": "svc-restaurant",
-        "text": "Restaurant indépendant, cuisine européenne et africaine, service en continu 7j/7, bar ouvert toute la journée.",
-        "href": "/restaurant/"
-      },
-      {
         "title": "Séminaires",
         "img": "svc-seminaires",
         "text": "Une salle de 70 m² pour 40 personnes, climatisée, Wi-Fi haut débit, vidéoprojecteur inclus.",
         "href": "/seminaires/"
       },
       {
-        "title": "Boutiques",
-        "img": "svc-boutique",
-        "text": "Deux boutiques dans l’enceinte de l’hôtel : bijoux faits main, créateurs et produits africains.",
-        "href": "/boutiques/"
+        "title": "Restaurant L’ENVERS",
+        "img": "svc-restaurant",
+        "text": "Restaurant indépendant, cuisine européenne et africaine, service en continu 7j/7, bar ouvert toute la journée.",
+        "href": "/restaurant/"
       },
       {
         "title": "Piscine",
@@ -695,32 +648,6 @@
     "images": [
       "svc-restaurant",
       "restaurant"
-    ]
-  },
-  "boutiques": {
-    "heroImage": "boutique",
-    "intro": "Deux boutiques dans l’enceinte du Lodge, à découvrir pendant votre séjour.",
-    "items": [
-      {
-        "name": "LAPESCHARDIÈRE",
-        "text": "Bijoux faits main.",
-        "phone": "",
-        "images": [
-          "svc-boutique",
-          "b-01",
-          "b-02"
-        ]
-      },
-      {
-        "name": "ZAMANI",
-        "text": "Créateurs et produits africains.",
-        "phone": "",
-        "images": [
-          "b-03",
-          "b-04",
-          "b-05"
-        ]
-      }
     ]
   }
 }

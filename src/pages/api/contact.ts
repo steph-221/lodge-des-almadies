@@ -39,10 +39,11 @@ export const POST: APIRoute = async ({ request, clientAddress }) => {
   if (!nom || !message || !/^[^\s@<>]+@[^\s@<>]+\.[^\s@<>]+$/.test(email)) {
     return json(400, { error: 'invalid', message: 'Merci de vérifier les champs du formulaire.' });
   }
-  // Le visiteur écrit depuis la version anglaise du site : l'équipe répond en anglais.
-  const english = clean(d.lang, 2) === 'en';
+  // Le visiteur écrit depuis la version anglaise ou espagnole du site : l'équipe répond dans sa langue.
+  const code = clean(d.lang, 2);
+  const foreign = code === 'en' ? { tag: 'EN', name: 'Anglais', reply: 'anglais' } : code === 'es' ? { tag: 'ES', name: 'Espagnol', reply: 'espagnol' } : null;
   const lines: [string, string][] = [
-    ...(english ? ([['Langue', 'Anglais (EN) : répondre en anglais']] as [string, string][]) : []),
+    ...(foreign ? ([['Langue', `${foreign.name} (${foreign.tag}) : répondre en ${foreign.reply}`]] as [string, string][]) : []),
     ['Objet', LABEL[objet]], ['Nom', nom], ['E-mail', email], ['Téléphone', clean(d.telephone, 40)],
     ...(objet === 'seminaire'
       ? ([['Date souhaitée', clean(d.date_seminaire, 20)], ['Participants', clean(d.participants, 5)]] as [string, string][])
@@ -54,7 +55,7 @@ export const POST: APIRoute = async ({ request, clientAddress }) => {
   const res = await fetch('https://api.resend.com/emails', {
     method: 'POST',
     headers: { authorization: `Bearer ${resendKey}`, 'content-type': 'application/json' },
-    body: JSON.stringify({ from, to: [to], reply_to: email, subject: `[${LABEL[objet]}]${english ? ' [EN]' : ''} Demande de ${nom}`, html }),
+    body: JSON.stringify({ from, to: [to], reply_to: email, subject: `[${LABEL[objet]}]${foreign ? ` [${foreign.tag}]` : ''} Demande de ${nom}`, html }),
   });
   if (!res.ok) return json(502, { error: 'send_failed', message: 'Envoi impossible pour le moment. Écrivez-nous à ' + to + '.' });
   return json(200, { ok: true });
