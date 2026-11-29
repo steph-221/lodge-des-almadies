@@ -4,7 +4,7 @@ import es from '../src/i18n/es.json';
 import defaults from '../src/data/content.default.json';
 // @ts-ignore : script Node sans types, partagé avec « npm run i18n:missing »
 import { codeKeys, contentKeys } from '../scripts/i18n-missing.mjs';
-import { fmtEur, fmtFcfa, withoutBoutiques } from '../src/lib/content';
+import { fmtEur, fmtFcfa, seminairesBeforeRestaurant, withoutBoutiques } from '../src/lib/content';
 import { fmtNumber, langOf, localePath, makeT, switchPath, translateTree } from '../src/lib/i18n';
 import { commonEquipment } from '../src/lib/hotel/amenities-core';
 import { equipmentFor, pricesFor, typeName, cleanNameEn, type PublicType } from '../src/lib/public-rooms';
@@ -196,6 +196,11 @@ describe('menu et pages du site public', () => {
     const items = (defaults as any).services.items.map((i: any) => i.href);
     expect(items.indexOf('/seminaires/')).toBeLessThan(items.indexOf('/restaurant/'));
     expect(JSON.stringify(defaults)).not.toMatch(/boutique/i);
+  });
+  it('place Séminaires avant le Restaurant dans un menu déjà enregistré', () => {
+    const nav = [{ href: '/' }, { href: '/services/', children: [{ href: '/restaurant/' }] }, { href: '/tarifs/' }, { href: '/seminaires/' }];
+    expect(seminairesBeforeRestaurant(nav).map((n) => n.href)).toEqual(['/', '/seminaires/', '/services/', '/tarifs/']);
+    expect(seminairesBeforeRestaurant([{ href: '/seminaires/' }, { href: '/restaurant/' }]).map((n) => n.href)).toEqual(['/seminaires/', '/restaurant/']);
   });
   it('retire les boutiques d’un contenu déjà enregistré dans l’admin', () => {
     const stored: any = {

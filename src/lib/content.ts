@@ -48,9 +48,22 @@ async function readStored(): Promise<any | null> {
 // Les pages « Boutiques », supprimées du site, sont retirées du contenu enregistré (menu, services) même si l'admin les contient encore.
 // Retire du contenu les liens vers /boutiques/ (menu, sous-menus, cartes de services) : la page n'existe plus.
 const isShop = (x: any): boolean => typeof x?.href === 'string' && /^\/boutiques\/?$/.test(x.href);
+// Séminaires doit précéder le Restaurant dans le menu (le restaurant peut être un élément ou un sous-menu, selon le contenu enregistré).
+export function seminairesBeforeRestaurant<N extends { href?: string; children?: { href?: string }[] }>(nav: N[]): N[] {
+  const hasResto = (n: N) => n.href === '/restaurant/' || (n.children ?? []).some((m) => m.href === '/restaurant/');
+  const r = nav.findIndex(hasResto);
+  const s = nav.findIndex((n) => n.href === '/seminaires/');
+  if (r < 0 || s < 0 || s < r) return nav;
+  const out = nav.slice();
+  const [sem] = out.splice(s, 1);
+  out.splice(r, 0, sem);
+  return out;
+}
+
 export function withoutBoutiques<C extends Content>(c: C): C {
   const any = c as any;
   if (Array.isArray(any.nav)) any.nav = any.nav.filter((n: any) => !isShop(n)).map((n: any) => (Array.isArray(n.children) ? { ...n, children: n.children.filter((m: any) => !isShop(m)) } : n));
+  if (Array.isArray(any.nav)) any.nav = seminairesBeforeRestaurant(any.nav);
   if (Array.isArray(any.services?.items)) any.services.items = any.services.items.filter((x: any) => !isShop(x));
   if (Array.isArray(any.home?.services)) any.home.services = any.home.services.filter((x: any) => !isShop(x));
   if (Array.isArray(any.hotel?.cards)) any.hotel.cards = any.hotel.cards.filter((x: any) => !isShop(x) && !/boutique/i.test(String(x?.img ?? '')));
