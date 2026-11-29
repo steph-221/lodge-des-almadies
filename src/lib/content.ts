@@ -14,7 +14,7 @@ const env = (k: string): string | undefined => (import.meta.env as any)[k] ?? pr
 const useBlob = () => Boolean(env('BLOB_READ_WRITE_TOKEN'));
 
 let cache: { at: number; value: Content } | null = null;
-const cacheEn = new WeakMap<Content, { ver: number; value: Content }>();
+const cacheTr = new WeakMap<Content, Map<Lang, { ver: number; value: Content }>>();
 
 const clone = <T,>(v: T): T => JSON.parse(JSON.stringify(v));
 
@@ -43,22 +43,39 @@ async function readStored(): Promise<any | null> {
   }
 }
 
-// Contenu du site (valeurs par défaut + modifications de /admin). En anglais, chaque texte est traduit par le dictionnaire (src/i18n/en.json) ;
+// Contenu du site (valeurs par défaut + modifications de /admin). En anglais et en espagnol, chaque texte est traduit par le dictionnaire (src/i18n/en.json, es.json) ;
 // une phrase absente du dictionnaire (par exemple un texte tout juste modifié dans /admin) reste en français.
+// Les pages « Boutiques », supprimées du site, sont retirées du contenu enregistré (menu, services) même si l'admin les contient encore.
+// Retire du contenu les liens vers /boutiques/ (menu, sous-menus, cartes de services) : la page n'existe plus.
+const isShop = (x: any): boolean => typeof x?.href === 'string' && /^\/boutiques\/?$/.test(x.href);
+export function withoutBoutiques<C extends Content>(c: C): C {
+  const any = c as any;
+  if (Array.isArray(any.nav)) any.nav = any.nav.filter((n: any) => !isShop(n)).map((n: any) => (Array.isArray(n.children) ? { ...n, children: n.children.filter((m: any) => !isShop(m)) } : n));
+  if (Array.isArray(any.services?.items)) any.services.items = any.services.items.filter((x: any) => !isShop(x));
+  if (Array.isArray(any.home?.services)) any.home.services = any.home.services.filter((x: any) => !isShop(x));
+  if (Array.isArray(any.hotel?.cards)) any.hotel.cards = any.hotel.cards.filter((x: any) => !isShop(x) && !/boutique/i.test(String(x?.img ?? '')));
+  if (Array.isArray(any.hotel?.items)) any.hotel.items = any.hotel.items.filter((x: any) => !/boutique/i.test(String(x)));
+  if (Array.isArray(any.gallery)) any.gallery = any.gallery.filter((x: any) => !/boutique/i.test(String(x?.alt ?? '')));
+  delete any.boutiques;
+  return c;
+}
+
 export async function getContent(lang: Lang = 'fr'): Promise<Content> {
   let fr: Content;
   if (cache && Date.now() - cache.at < CACHE_MS) fr = cache.value;
   else {
     const stored = await readStored();
-    fr = stored ? (merge(clone(defaults), stored) as Content) : clone(defaults);
+    fr = withoutBoutiques(stored ? (merge(clone(defaults), stored) as Content) : clone(defaults));
     cache = { at: Date.now(), value: fr };
   }
   if (lang === 'fr') return fr;
-  await loadTranslations();
+  await loadTranslations(lang);
   const ver = getOverridesVersion();
-  let en = cacheEn.get(fr);
-  if (!en || en.ver !== ver) { en = { ver, value: translateTree(fr, makeT('en')) }; cacheEn.set(fr, en); }
-  return en.value;
+  let byLang = cacheTr.get(fr);
+  if (!byLang) { byLang = new Map(); cacheTr.set(fr, byLang); }
+  let tr = byLang.get(lang);
+  if (!tr || tr.ver !== ver) { tr = { ver, value: translateTree(fr, makeT(lang)) }; byLang.set(lang, tr); }
+  return tr.value;
 }
 
 export async function saveContent(next: Content): Promise<void> {
