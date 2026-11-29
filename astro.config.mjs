@@ -17,10 +17,5 @@ export default defineConfig({
     '/en/chambres/[slug]': '/en/rooms/[slug]/',
     '/en/galerie': '/en/gallery/',
     '/en/galerie/': '/en/gallery/',
-    // La page Boutiques n'existe plus (réunion du 28 novembre).
-    '/boutiques': '/services/',
-    '/boutiques/': '/services/',
-    '/en/boutiques': '/en/services/',
-    '/en/boutiques/': '/en/services/',
   },
 });

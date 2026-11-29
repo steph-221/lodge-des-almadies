@@ -44,6 +44,7 @@ const ROUTES: Record<TargetLang, [string, string][]> = {
     ['/chambres/', '/habitaciones/'],
     ['/galerie/', '/galeria/'],
     ['/restaurant/', '/restaurante/'],
+    ['/boutiques/', '/tiendas/'],
     ['/services/', '/servicios/'],
     ['/contact/', '/contacto/'],
   ],

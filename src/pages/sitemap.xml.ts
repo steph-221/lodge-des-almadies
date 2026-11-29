@@ -9,7 +9,7 @@ const ORIGIN = 'https://lodgedesalmadies.com';
 // Chaque page existe en français (racine), en anglais (/en/) et en espagnol (/es/) ; on le signale à Google avec les liens hreflang.
 export const GET: APIRoute = async () => {
   const c = await getContent();
-  const paths = ['/', '/hotel/', '/tarifs/', '/tarifs/seminaire/', '/services/', '/seminaires/', '/restaurant/', '/galerie/', '/faq/', '/contact/', ...c.rooms.map((r) => `/chambres/${r.slug}/`)];
+  const paths = ['/', '/hotel/', '/tarifs/', '/tarifs/seminaire/', '/services/', '/seminaires/', '/restaurant/', '/boutiques/', '/galerie/', '/faq/', '/contact/', ...c.rooms.map((r) => `/chambres/${r.slug}/`)];
   const loc = (l: (typeof LANGS)[number], p: string) => localePath(l, p);
   const entry = (l: (typeof LANGS)[number], p: string) =>
     `<url><loc>${ORIGIN}${loc(l, p)}</loc>` +
