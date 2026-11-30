@@ -68,9 +68,18 @@ export function seminairesBeforeRestaurant<N extends { href?: string; children?:
   return out;
 }
 
+// Cartes de services (page Services, accueil) : Séminaires, puis Restaurant, puis Boutiques tout de suite après, le reste ensuite dans l'ordre saisi.
+export function orderServiceCards<X extends { href?: string }>(items: X[]): X[] {
+  const pick = (h: string) => items.find((x) => x.href === h);
+  const head = ['/seminaires/', '/restaurant/', '/boutiques/'].map(pick).filter((x): x is X => !!x);
+  return [...head, ...items.filter((x) => !head.includes(x))];
+}
+
 export function withMenuRules<C extends Content>(c: C): C {
   const any = c as any;
   if (Array.isArray(any.nav)) any.nav = seminairesBeforeRestaurant(shopsUnderServices(any.nav));
+  if (Array.isArray(any.services?.items)) any.services.items = orderServiceCards(any.services.items);
+  if (Array.isArray(any.home?.services)) any.home.services = orderServiceCards(any.home.services);
   return c;
 }
 
