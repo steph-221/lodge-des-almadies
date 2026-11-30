@@ -193,7 +193,7 @@
       var x = c.hotel;
       return h('div', {},
         h('div', { class: 'card' }, imageField('Photo du bandeau', x, 'heroImage'), field('Présentation', x, 'intro', { area: true, rows: 5 }), stringList('Points forts', x.items)),
-        h('div', { class: 'card' }, objList('Restaurant…', x.cards, { title: '', img: 'hotel', text: '' }, function (t) {
+        h('div', { class: 'card' }, objList('Restaurant, boutiques…', x.cards, { title: '', img: 'hotel', text: '' }, function (t) {
           return h('div', {}, field('Titre', t, 'title'), field('Texte', t, 'text', { area: true }), imageField('Photo', t, 'img'));
         })),
         h('div', { class: 'card' }, objList('Emplacement', x.location, { time: '', to: '' }, function (t) {
@@ -269,6 +269,13 @@
               }));
           }),
           photoList('Photos / scans du menu', r.menuImages)));
+    }],
+    boutiques: ['Boutiques', function () {
+      var b = c.boutiques;
+      return h('div', { class: 'card' }, imageField('Photo du bandeau', b, 'heroImage'), field('Introduction', b, 'intro', { area: true }),
+        objList('Boutiques', b.items, { name: '', text: '', phone: '', images: [] }, function (it) {
+          return h('div', {}, field('Nom', it, 'name'), field('Description', it, 'text', { area: true }), field('Téléphone', it, 'phone'), photoList('Photos', it.images));
+        }));
     }],
     seminaire: ['Séminaire', function () {
       var s = c.seminaire;

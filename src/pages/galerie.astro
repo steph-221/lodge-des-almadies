@@ -7,7 +7,7 @@ const t = makeT(lang);
 const L = (h: string) => localePath(lang, h);
 const { gallery, pageHeroes } = await getContent(lang);
 ---
-<Base title={t('Galerie | Lodge des Almadies, Dakar')} description={t('Photos de l’hôtel, des chambres, du restaurant et de la piscine.')}>
+<Base title={t('Galerie | Lodge des Almadies, Dakar')} description={t('Photos de l’hôtel, des chambres, du restaurant, de la piscine et des boutiques.')}>
   <section class="page-hero"><img src={imgSrc(pageHeroes.galerie)} alt="" /><h1>{t('Galerie')}</h1></section>
   <section><div class="wrap bento">{gallery.map((g) => <img src={imgSrc(g.src)} alt={g.alt} loading="lazy" />)}</div></section>
 </Base>

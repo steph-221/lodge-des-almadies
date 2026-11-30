@@ -43,11 +43,19 @@ async function readStored(): Promise<any | null> {
   }
 }
 
-// Contenu du site (valeurs par défaut + modifications de /admin). En anglais et en espagnol, chaque texte est traduit par le dictionnaire (src/i18n/en.json, es.json) ;
-// une phrase absente du dictionnaire (par exemple un texte tout juste modifié dans /admin) reste en français.
-// Les pages « Boutiques », supprimées du site, sont retirées du contenu enregistré (menu, services) même si l'admin les contient encore.
-// Retire du contenu les liens vers /boutiques/ (menu, sous-menus, cartes de services) : la page n'existe plus.
+// Boutiques : pas d'onglet principal, un lien dans Services, juste sous le Restaurant (le menu enregistré dans /admin peut encore avoir l'ancien onglet).
 const isShop = (x: any): boolean => typeof x?.href === 'string' && /^\/boutiques\/?$/.test(x.href);
+export function shopsUnderServices<N extends { href?: string; label?: string; children?: { href?: string; label?: string }[] }>(nav: N[]): N[] {
+  const shop = nav.find(isShop) ?? nav.flatMap((n) => n.children ?? []).find(isShop) ?? { href: '/boutiques/', label: 'Boutiques' };
+  const top = nav.filter((n) => !isShop(n));
+  const i = top.findIndex((n) => n.href === '/services/');
+  if (i < 0) return top;
+  const kids = (top[i].children ?? []).filter((m) => !isShop(m));
+  const r = kids.findIndex((m) => m.href === '/restaurant/');
+  kids.splice(r < 0 ? kids.length : r + 1, 0, shop);
+  return top.map((n, k) => (k === i ? { ...n, children: kids } : n));
+}
+
 // Séminaires doit précéder le Restaurant dans le menu (le restaurant peut être un élément ou un sous-menu, selon le contenu enregistré).
 export function seminairesBeforeRestaurant<N extends { href?: string; children?: { href?: string }[] }>(nav: N[]): N[] {
   const hasResto = (n: N) => n.href === '/restaurant/' || (n.children ?? []).some((m) => m.href === '/restaurant/');
@@ -60,25 +68,21 @@ export function seminairesBeforeRestaurant<N extends { href?: string; children?:
   return out;
 }
 
-export function withoutBoutiques<C extends Content>(c: C): C {
+export function withMenuRules<C extends Content>(c: C): C {
   const any = c as any;
-  if (Array.isArray(any.nav)) any.nav = any.nav.filter((n: any) => !isShop(n)).map((n: any) => (Array.isArray(n.children) ? { ...n, children: n.children.filter((m: any) => !isShop(m)) } : n));
-  if (Array.isArray(any.nav)) any.nav = seminairesBeforeRestaurant(any.nav);
-  if (Array.isArray(any.services?.items)) any.services.items = any.services.items.filter((x: any) => !isShop(x));
-  if (Array.isArray(any.home?.services)) any.home.services = any.home.services.filter((x: any) => !isShop(x));
-  if (Array.isArray(any.hotel?.cards)) any.hotel.cards = any.hotel.cards.filter((x: any) => !isShop(x) && !/boutique/i.test(String(x?.img ?? '')));
-  if (Array.isArray(any.hotel?.items)) any.hotel.items = any.hotel.items.filter((x: any) => !/boutique/i.test(String(x)));
-  if (Array.isArray(any.gallery)) any.gallery = any.gallery.filter((x: any) => !/boutique/i.test(String(x?.alt ?? '')));
-  delete any.boutiques;
+  if (Array.isArray(any.nav)) any.nav = seminairesBeforeRestaurant(shopsUnderServices(any.nav));
   return c;
 }
 
+// Contenu du site (valeurs par défaut + modifications de /admin). En anglais et en espagnol, chaque texte est traduit par le dictionnaire (src/i18n/en.json, es.json) ;
+// une phrase absente du dictionnaire (par exemple un texte tout juste modifié dans /admin) reste en français.
+// Les règles du menu (Boutiques sous Services, Séminaires avant le Restaurant) s'appliquent aussi au menu déjà enregistré dans /admin.
 export async function getContent(lang: Lang = 'fr'): Promise<Content> {
   let fr: Content;
   if (cache && Date.now() - cache.at < CACHE_MS) fr = cache.value;
   else {
     const stored = await readStored();
-    fr = withoutBoutiques(stored ? (merge(clone(defaults), stored) as Content) : clone(defaults));
+    fr = withMenuRules(stored ? (merge(clone(defaults), stored) as Content) : clone(defaults));
     cache = { at: Date.now(), value: fr };
   }
   if (lang === 'fr') return fr;

@@ -4,7 +4,7 @@ import es from '../src/i18n/es.json';
 import defaults from '../src/data/content.default.json';
 // @ts-ignore : script Node sans types, partagé avec « npm run i18n:missing »
 import { codeKeys, contentKeys } from '../scripts/i18n-missing.mjs';
-import { fmtEur, fmtFcfa, seminairesBeforeRestaurant, withoutBoutiques } from '../src/lib/content';
+import { fmtEur, fmtFcfa, seminairesBeforeRestaurant, shopsUnderServices } from '../src/lib/content';
 import { fmtNumber, langOf, localePath, makeT, switchPath, translateTree } from '../src/lib/i18n';
 import { commonEquipment } from '../src/lib/hotel/amenities-core';
 import { equipmentFor, pricesFor, typeName, cleanNameEn, type PublicType } from '../src/lib/public-rooms';
@@ -188,37 +188,32 @@ describe('corrections saisies dans l’admin', () => {
 
 describe('menu et pages du site public', () => {
   const nav = (defaults as any).nav as { href: string; children?: { href: string }[] }[];
-  const hrefs = nav.flatMap((n) => [n.href, ...(n.children ?? []).map((m) => m.href)]);
-  it('n’a plus d’onglet Boutique et place Séminaires avant le Restaurant', () => {
-    expect(hrefs.some((h) => /boutique/.test(h))).toBe(false);
-    expect(hrefs.indexOf('/seminaires/')).toBeGreaterThan(-1);
-    expect(hrefs.indexOf('/seminaires/')).toBeLessThan(hrefs.indexOf('/restaurant/'));
+  it('met Boutiques sous le Restaurant dans Services (pas d’onglet principal) et Séminaires avant le Restaurant', () => {
+    expect(nav.some((n) => /boutique/.test(n.href))).toBe(false);
+    const services = nav.find((n) => n.href === '/services/')!;
+    expect((services.children ?? []).map((c) => c.href)).toEqual(['/restaurant/', '/boutiques/']);
+    const tops = nav.map((n) => n.href);
+    expect(tops.indexOf('/seminaires/')).toBeLessThan(tops.indexOf('/services/'));
     const items = (defaults as any).services.items.map((i: any) => i.href);
     expect(items.indexOf('/seminaires/')).toBeLessThan(items.indexOf('/restaurant/'));
-    expect(JSON.stringify(defaults)).not.toMatch(/boutique/i);
+    expect(items.indexOf('/boutiques/')).toBe(items.indexOf('/restaurant/') + 1);
+  });
+  it('range un menu déjà enregistré dans l’admin : Boutiques sous le Restaurant, sans onglet principal', () => {
+    const stored = [{ href: '/' }, { href: '/services/', children: [{ href: '/restaurant/' }, { href: '/boutiques/', label: 'B' }] }, { href: '/seminaires/' }, { href: '/boutiques/', label: 'Boutique' }];
+    const out = shopsUnderServices(seminairesBeforeRestaurant(stored as any)) as any[];
+    expect(out.map((n) => n.href)).toEqual(['/', '/seminaires/', '/services/']);
+    expect(out[2].children.map((c: any) => c.href)).toEqual(['/restaurant/', '/boutiques/']);
+    const noChild = shopsUnderServices([{ href: '/services/', children: [{ href: '/restaurant/' }, { href: '/x/' }] }, { href: '/boutiques/', label: 'Boutique' }] as any) as any[];
+    expect(noChild).toHaveLength(1);
+    expect(noChild[0].children.map((c: any) => c.href)).toEqual(['/restaurant/', '/boutiques/', '/x/']);
   });
   it('place Séminaires avant le Restaurant dans un menu déjà enregistré', () => {
-    const nav = [{ href: '/' }, { href: '/services/', children: [{ href: '/restaurant/' }] }, { href: '/tarifs/' }, { href: '/seminaires/' }];
-    expect(seminairesBeforeRestaurant(nav).map((n) => n.href)).toEqual(['/', '/seminaires/', '/services/', '/tarifs/']);
+    const nav2 = [{ href: '/' }, { href: '/services/', children: [{ href: '/restaurant/' }] }, { href: '/tarifs/' }, { href: '/seminaires/' }];
+    expect(seminairesBeforeRestaurant(nav2).map((n) => n.href)).toEqual(['/', '/seminaires/', '/services/', '/tarifs/']);
     expect(seminairesBeforeRestaurant([{ href: '/seminaires/' }, { href: '/restaurant/' }]).map((n) => n.href)).toEqual(['/seminaires/', '/restaurant/']);
   });
-  it('retire les boutiques d’un contenu déjà enregistré dans l’admin', () => {
-    const stored: any = {
-      nav: [{ href: '/', label: 'Accueil' }, { href: '/services/', label: 'Services', children: [{ href: '/restaurant/', label: 'R' }, { href: '/boutiques/', label: 'Boutiques' }] }, { href: '/boutiques/', label: 'Boutique' }],
-      services: { items: [{ href: '/restaurant/' }, { href: '/boutiques/' }] },
-      home: { services: [{ href: '/boutiques/' }, { href: '/seminaires/' }] },
-      hotel: { items: ['2 boutiques', 'Parking'], cards: [{ title: 'Boutiques', img: 'svc-boutique' }, { title: 'R', img: 'svc-restaurant' }] },
-      gallery: [{ alt: 'Les boutiques du Lodge' }, { alt: 'Piscine' }],
-      boutiques: { items: [] },
-    };
-    const out: any = withoutBoutiques(stored);
-    expect(out.nav.map((n: any) => n.href)).toEqual(['/', '/services/']);
-    expect(out.nav[1].children).toEqual([{ href: '/restaurant/', label: 'R' }]);
-    expect(out.services.items).toEqual([{ href: '/restaurant/' }]);
-    expect(out.home.services).toEqual([{ href: '/seminaires/' }]);
-    expect(out.hotel.items).toEqual(['Parking']);
-    expect(out.hotel.cards).toHaveLength(1);
-    expect(out.gallery).toEqual([{ alt: 'Piscine' }]);
-    expect('boutiques' in out).toBe(false);
+  it('traduit l’adresse des boutiques en espagnol', () => {
+    expect(localePath('es', '/boutiques/')).toBe('/es/tiendas/');
+    expect(switchPath('es', '/es/tiendas/', 'fr')).toBe('/boutiques/');
   });
 });
