@@ -4,7 +4,7 @@ import es from '../src/i18n/es.json';
 import defaults from '../src/data/content.default.json';
 // @ts-ignore : script Node sans types, partagé avec « npm run i18n:missing »
 import { codeKeys, contentKeys } from '../scripts/i18n-missing.mjs';
-import { fmtEur, fmtFcfa, seminairesBeforeRestaurant, shopsUnderServices } from '../src/lib/content';
+import { fmtEur, fmtFcfa, orderServiceCards, seminairesBeforeRestaurant, shopsUnderServices } from '../src/lib/content';
 import { fmtNumber, langOf, localePath, makeT, switchPath, translateTree } from '../src/lib/i18n';
 import { commonEquipment } from '../src/lib/hotel/amenities-core';
 import { equipmentFor, pricesFor, typeName, cleanNameEn, type PublicType } from '../src/lib/public-rooms';
@@ -211,6 +211,11 @@ describe('menu et pages du site public', () => {
     const nav2 = [{ href: '/' }, { href: '/services/', children: [{ href: '/restaurant/' }] }, { href: '/tarifs/' }, { href: '/seminaires/' }];
     expect(seminairesBeforeRestaurant(nav2).map((n) => n.href)).toEqual(['/', '/seminaires/', '/services/', '/tarifs/']);
     expect(seminairesBeforeRestaurant([{ href: '/seminaires/' }, { href: '/restaurant/' }]).map((n) => n.href)).toEqual(['/seminaires/', '/restaurant/']);
+  });
+  it('range les cartes de services : Séminaires, Restaurant, Boutiques, puis le reste', () => {
+    const cards = [{ href: '/restaurant/' }, { href: '/hotel/' }, { href: '/boutiques/' }, { href: '/seminaires/' }];
+    expect(orderServiceCards(cards).map((c) => c.href)).toEqual(['/seminaires/', '/restaurant/', '/boutiques/', '/hotel/']);
+    expect(orderServiceCards([{ href: '/hotel/' }, { href: '/restaurant/' }]).map((c) => c.href)).toEqual(['/restaurant/', '/hotel/']);
   });
   it('traduit l’adresse des boutiques en espagnol', () => {
     expect(localePath('es', '/boutiques/')).toBe('/es/tiendas/');
