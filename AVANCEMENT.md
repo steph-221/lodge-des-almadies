@@ -1,11 +1,11 @@
 ---
 statut: actif
-maj: 2026-11-25
+maj: 2026-12-08
 ---
 # Avancement — lodge-des-almadies
 
 ## Où on en est
-Le site a été refondu le 05/11. Depuis le 17/11, le module « services hôtel » est construit par lots, fusionnés dans `main` jusqu'au lot 5 (fiches de ménage papier lues par IA, #11, en production le 22/11, migration 0008). Le lot 6 (registre des cartes RFID, objets trouvés, #12, migration 0009) est en production depuis le 22/11, vérifié (pages 302, API 401, tables vides). La lecture réelle d'écriture manuscrite reste à mesurer (pas de clé API ni de fiches réelles). Le plan ne prévoit pas de lot après le 6.
+Le site a été refondu le 05/11. Depuis le 17/11, le module « services hôtel » est construit par lots, fusionnés dans `main` jusqu'au lot 5 (fiches de ménage papier lues par IA, #11, en production le 22/11, migration 0008). Le lot 6 (registre des cartes RFID, objets trouvés, #12, migration 0009) est en production depuis le 22/11, vérifié (pages 302, API 401, tables vides). La lecture réelle d'écriture manuscrite reste à mesurer (pas de clé API ni de fiches réelles). Le plan ne prévoit pas de lot après le 6 ; l'onglet Rapports (occupation, délais, consommation) a été ajouté ensuite, sans migration.
 
 ## Évolutions proposées
 - Ajouter `ANTHROPIC_API_KEY` sur Vercel, puis mesurer la lecture des fiches sur 10 fiches réelles et fixer le modèle (`SHEETS_MODEL`).
@@ -15,6 +15,9 @@ Le site a été refondu le 05/11. Depuis le 17/11, le module « services hôtel 
 - Créer la branche Neon par aperçu Vercel.
 
 ## Journal
+### 2026-12-08
+- Onglet Rapports (hors plan) : occupation (taux, nuitées, durée moyenne, nuit la plus chargée), délais de prise en charge et de réalisation des demandes (par service) et des pannes (par priorité), consommation et pertes d'articles. Chiffres seulement, aucun nom de client.
+- Fichiers clés : `src/lib/hotel/reports-core.ts` (logique pure, 11 tests), `reports.ts`, route `/api/hotel/reports`, page `/admin/hotel/rapports/`. Module `reports` : direction E, réception et gouvernante L. Aucune migration.
 ### 2026-11-29 (mise en ligne, réunion du 28/11)
 - Espagnol sous `/es/` (adresses `/es/tarifas/`, `/es/seminarios/`, `/es/habitaciones/…`, `/es/restaurante/`, `/es/servicios/`, `/es/contacto/`), dictionnaire `src/i18n/es.json`, sélecteur FR | EN | ES, `hreflang` et plan du site à trois langues. Admin > onglet « Traductions » : choix de la langue (EN ou ES). Les noms de types de chambre de la base restent en français en espagnol (pas de colonne espagnole). Page client QR `/c/` inchangée (FR/EN).
 - Page et onglet Boutique supprimés (les anciennes adresses redirigent vers Services) ; ils sont aussi retirés du contenu déjà enregistré dans l'admin. Séminaires placé avant le Restaurant (menu, accueil, services). Restaurant L'ENVERS présenté comme indépendant (restaurant d'Yve).
