@@ -69,7 +69,7 @@ const typesFor = (slug: string, types: PublicType[]): PublicType[] =>
 export function equipmentFor(slug: string, types: PublicType[], lang: Lang = 'fr'): { all: string[]; some: string[] } | null {
   const pick = typesFor(slug, types).filter((t) => t.amenities.length);
   if (!pick.length) return null;
-  return commonEquipment(pick, lang);
+  return commonEquipment(pick, lang === 'en' ? 'en' : 'fr'); // pas de libellés espagnols : le français sert de repli
 }
 
 // `tr` traduit l'emplacement (« Côté piscine ») ; le nom du type vient de sa colonne anglaise.

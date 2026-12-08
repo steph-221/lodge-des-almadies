@@ -90,7 +90,7 @@ export function makeT(lang: Lang): T {
     return s;
   }) as T;
   f.lang = lang;
-  f.has = (fr: string) => lang === 'fr' || fr in d || (lang !== 'fr' && !!overrides[lang][fr]);
+  f.has = (fr: string) => lang === 'fr' || fr in d || !!overrides[lang][fr];
   return f;
 }
 
