@@ -1,5 +1,6 @@
 import { api } from '../api';
 import { h } from '../dom';
+import { fmtMinutes } from '../../lib/hotel/reports-core';
 
 type Night = { date: string; rooms: number; guests: number };
 type Delay = { key: string; total: number; done: number; open: number; cancelled: number; avgStartMin: number | null; avgDoneMin: number | null; medianDoneMin: number | null };
@@ -18,14 +19,6 @@ const SERVICE: Record<string, string> = { reception: 'Réception', housekeeping:
 const PRIORITY: Record<string, string> = { urgent: 'Urgente', high: 'Haute', normal: 'Normale', low: 'Basse' };
 const KIND: Record<string, string> = { linen: 'Linge', supply: 'Consommable', minibar: 'Minibar' };
 
-function fmtMin(m: number | null): string {
-  if (m === null) return '—';
-  if (m < 60) return `${m} min`;
-  const hh = Math.floor(m / 60), r = m % 60;
-  if (hh >= 48) return `${Math.round(hh / 24)} j`;
-  return r ? `${hh} h ${String(r).padStart(2, '0')}` : `${hh} h`;
-}
-
 const stat = (label: string, value: string) => h('div', { class: 'card', style: 'flex:1 1 130px;margin:0' }, [h('div', { class: 'hint' }, label), h('div', { style: 'font-size:1.5rem;font-weight:600' }, value)]);
 
 function table(head: string[], rows: (string | number)[][]): HTMLElement {
@@ -41,8 +34,8 @@ const delayTable = (label: string, rows: Delay[], name: (k: string) => string) =
       rows.map((r) => [
         name(r.key),
         `${r.done} / ${r.total}` + (r.open || r.cancelled ? ` (${[r.open ? `${r.open} ouv.` : '', r.cancelled ? `${r.cancelled} ann.` : ''].filter(Boolean).join(', ')})` : ''),
-        fmtMin(r.avgStartMin),
-        r.avgDoneMin === null ? '—' : `${fmtMin(r.avgDoneMin)} (méd. ${fmtMin(r.medianDoneMin)})`,
+        fmtMinutes(r.avgStartMin),
+        r.avgDoneMin === null ? '—' : `${fmtMinutes(r.avgDoneMin)} (méd. ${fmtMinutes(r.medianDoneMin)})`,
       ]))
     : h('p', { class: 'hint' }, 'Aucune entrée sur la période.');
 

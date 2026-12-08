@@ -88,3 +88,29 @@ describe('Accès', () => {
     expect(routePolicy('/admin/hotel/rapports/', 'GET', 'restaurant')).toBe('deny');
   });
 });
+
+describe('buildReport (requêtes SQL)', () => {
+  it('envoie la période à chaque requête et compte aussi les chambres désactivées ayant des séjours', async () => {
+    const { vi } = await import('vitest');
+    const calls: { text: string; params: unknown[] }[] = [];
+    vi.resetModules();
+    vi.doMock('../src/lib/db', () => ({
+      sql: () => ({
+        query: async (text: string, params: unknown[]) => {
+          calls.push({ text, params });
+          if (text.includes('from rooms')) return [{ n: 4 }];
+          if (text.includes('from stays')) return [{ guests: 2, arrival: '2026-11-01', departure: '2026-11-03' }];
+          return [];
+        },
+      }),
+    }));
+    const { buildReport } = await import('../src/lib/hotel/reports');
+    const r = await buildReport('2026-11-01', '2026-11-02');
+    expect(calls).toHaveLength(5);
+    expect(calls.every((c) => c.params[0] === '2026-11-01' && c.params[1] === '2026-11-02')).toBe(true);
+    expect(calls.find((c) => c.text.includes('from rooms'))!.text).toContain('exists');
+    expect(r.occupancy.availableRoomNights).toBe(8);
+    expect(r.occupancy.rate).toBe(25);
+    vi.doUnmock('../src/lib/db');
+  });
+});

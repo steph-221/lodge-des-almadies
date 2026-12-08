@@ -12,7 +12,9 @@ const toDelay = (r: { key: string; status: string; startMin: string | number | n
 export async function buildReport(from: string, to: string): Promise<Report> {
   const q = (text: string, p: unknown[]) => sql().query(text, p) as Promise<Record<string, unknown>[]>;
   const [rooms, stays, requests, issues, use] = await Promise.all([
-    q(`select count(*)::int as n from rooms where active`, []),
+    // Chambres actives + celles désactivées depuis, qui ont eu des séjours sur la période (sinon le taux dépasse 100 %).
+    q(`select count(*)::int as n from rooms r where r.active or exists (
+         select 1 from stays s where s.room_id = r.id and s.status = 'booked' and s.arrival <= $2::date and s.departure > $1::date)`, [from, to]),
     q(`select guests::int as guests, arrival::text as arrival, departure::text as departure from stays
        where status = 'booked' and arrival <= $2::date and departure > $1::date`, [from, to]),
     q(`select service as key, status, extract(epoch from (doing_at - created_at))/60 as "startMin", extract(epoch from (done_at - created_at))/60 as "doneMin"
