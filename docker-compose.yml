@@ -1,0 +1,32 @@
+# Serveur Oracle : le site + Cloudflare Tunnel (aucun port public ouvert, HTTPS géré par Cloudflare).
+# Réglages dans deploy/oracle/.env (modèle : deploy/oracle/.env.example).
+services:
+  site:
+    build: .
+    restart: unless-stopped
+    env_file: deploy/oracle/.env
+    ports:
+      - "127.0.0.1:4321:4321"   # accessible seulement depuis la machine (cron, tests), jamais depuis Internet
+    volumes:
+      - site-data:/app/.data
+
+  tunnel:
+    image: cloudflare/cloudflared:latest
+    restart: unless-stopped
+    command: tunnel --no-autoupdate run
+    environment:
+      TUNNEL_TOKEN: ${CLOUDFLARE_TUNNEL_TOKEN:?à renseigner dans deploy/oracle/.env}
+    depends_on:
+      - site
+
+  # Migrations de base de données, à la demande : docker compose --profile tools run --rm migrate
+  migrate:
+    profiles: ["tools"]
+    build:
+      context: .
+      target: build
+    env_file: deploy/oracle/.env
+    command: node db/migrate.mjs
+
+volumes:
+  site-data:

@@ -13,10 +13,12 @@
     "db:status": "node db/migrate.mjs --status",
     "db:seed:dev": "node db/seed-dev.mjs",
     "build:vercel": "node db/migrate.mjs && astro build",
-    "i18n:missing": "node scripts/i18n-missing.mjs"
+    "i18n:missing": "node scripts/i18n-missing.mjs",
+    "build:node": "DEPLOY_TARGET=node astro build"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^1.12.0",
+    "@astrojs/node": "^9.5.5",
     "@astrojs/sitemap": "^3.2.1",
     "@astrojs/vercel": "^9.0.5",
     "@neondatabase/serverless": "^1.2.1",
