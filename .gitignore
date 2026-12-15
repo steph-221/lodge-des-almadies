@@ -6,3 +6,4 @@ dist
 .data
 public/img/uploads
 deploy/oracle/.env
+deploy/oracle/docker-compose.caddy.yml

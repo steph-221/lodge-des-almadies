@@ -1,6 +1,6 @@
 ---
 statut: actif
-maj: 2026-12-08
+maj: 2026-12-15
 ---
 # Avancement — lodge-des-almadies
 
@@ -11,10 +11,12 @@ Le site a été refondu le 05/11. Depuis le 17/11, le module « services hôtel 
 - Ajouter `ANTHROPIC_API_KEY` sur Vercel, puis mesurer la lecture des fiches sur 10 fiches réelles et fixer le modèle (`SHEETS_MODEL`).
 - Vérifier en production les alertes WhatsApp (lot 3b), l'e-mail du matin et les impressions A4 réelles.
 - Faire une matinée d'essai complète avec une femme de chambre avant de généraliser.
-- Basculer le domaine lodgedesalmadies.com sur Vercel.
+- Installer le site sur la VM Oracle (Caddy) puis basculer le domaine lodgedesalmadies.com vers la VM (docs/MIGRATION_ORACLE.md).
 - Créer la branche Neon par aperçu Vercel.
 
 ## Journal
+### 2026-12-15
+- Hébergement sur la VM Oracle existante (celle de Dolibarr), derrière son Caddy au lieu de Cloudflare Tunnel : `deploy/oracle/install.sh` (idempotent : place disque, image Alpine, migrations, bloc Caddy balisé validé avant rechargement), guide `docs/MIGRATION_ORACLE.md`. Neon et Vercel Blob inchangés. `pg` passe en dépendance d'exécution (migrations depuis l'image). Vercel reste la production jusqu'à la bascule.
 ### 2026-12-08
 - Onglet Rapports (hors plan) : occupation (taux, nuitées, durée moyenne, nuit la plus chargée), délais de prise en charge et de réalisation des demandes (par service) et des pannes (par priorité), consommation et pertes d'articles. Chiffres seulement, aucun nom de client.
 - Fichiers clés : `src/lib/hotel/reports-core.ts` (logique pure, 11 tests), `reports.ts`, route `/api/hotel/reports`, page `/admin/hotel/rapports/`. Module `reports` : direction E, réception et gouvernante L. Aucune migration.
