@@ -42,17 +42,17 @@ const strip = ['g-apero', 'g-decor', 'svc-piscine', 'g-seminaires', 'p-049_DSC_2
     </div>
   </section>
 
-  {resto && <section class="dark-sec" data-theme-section>
-    <div class="wrap split">
-      <div><span class="eyebrow">{t('Restaurant')}</span><h2>{t('Rendez-vous à L’ENVERS')}</h2><p>{restaurant.intro}</p><p>{restaurant.hours}</p><a class="link" href={L('/restaurant/')}>{t('Voir le restaurant')}</a></div>
-      <div class="photo"><img src={imgSrc(restaurant.images[1] ?? resto.img)} alt={t('Restaurant L’ENVERS')} loading="lazy" /></div>
-    </div>
-  </section>}
-
   {sem && <section>
     <div class="wrap split">
       <div class="photo"><img src={imgSrc(sem.img)} alt={t('Salle de séminaire')} loading="lazy" /></div>
       <div><span class="eyebrow">{t('Séminaires')}</span><h2>{t('Travailler en toute sérénité')}</h2><p>{seminaire.intro}</p><p>{seminaire.capacity}</p><a class="link" href={L('/seminaires/')}>{t('Organiser un séminaire')}</a></div>
+    </div>
+  </section>}
+
+  {resto && <section class="dark-sec" data-theme-section>
+    <div class="wrap split">
+      <div><span class="eyebrow">{t('Restaurant')}</span><h2>{t('Rendez-vous à L’ENVERS')}</h2><p>{restaurant.intro}</p><p>{restaurant.hours}</p><p><small>{t('Restaurant indépendant, géré par Yve au sein du Lodge des Almadies.')}</small></p><a class="link" href={L('/restaurant/')}>{t('Voir le restaurant')}</a></div>
+      <div class="photo"><img src={imgSrc(restaurant.images[1] ?? resto.img)} alt={t('Restaurant L’ENVERS')} loading="lazy" /></div>
     </div>
   </section>}
 

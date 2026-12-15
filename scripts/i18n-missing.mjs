@@ -1,10 +1,10 @@
-// Liste les textes français du site public qui n'ont pas encore de traduction anglaise (src/i18n/en.json).
+// Liste les textes français du site public qui n'ont pas encore de traduction anglaise (src/i18n/en.json) ou espagnole (src/i18n/es.json).
 // Usage : npm run i18n:missing            (textes du code et du contenu par défaut)
 //         npm run i18n:missing -- fichier.json   (ajoute un contenu exporté de /admin : celui de la production)
 import { readFileSync, readdirSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 
-const SKIP_KEYS = new Set(['href', 'img', 'src', 'slug', 'images', 'carousel', 'heroImage', 'seminaireHeroImage', 'phone', 'phoneHref', 'email', 'maps', 'tripadvisor', 'url', 'menuImages', 'restaurantPhone', 'pageHeroes', 'building']);
+const SKIP_KEYS = new Set(['whatsapp', 'href', 'img', 'src', 'slug', 'images', 'carousel', 'heroImage', 'seminaireHeroImage', 'phone', 'phoneHref', 'email', 'maps', 'tripadvisor', 'url', 'menuImages', 'restaurantPhone', 'pageHeroes', 'building']);
 
 export function codeKeys(root = 'src') {
   const out = new Set();
@@ -36,10 +36,12 @@ export function contentKeys(tree) {
 }
 
 if (import.meta.url === `file://${process.argv[1]}`) {
-  const dict = JSON.parse(readFileSync('src/i18n/en.json', 'utf8'));
   const keys = new Set([...codeKeys(), ...contentKeys(JSON.parse(readFileSync('src/data/content.default.json', 'utf8')))]);
   if (process.argv[2]) for (const k of contentKeys(JSON.parse(readFileSync(process.argv[2], 'utf8')))) keys.add(k);
-  const missing = [...keys].filter((k) => !(k in dict));
-  if (!missing.length) console.log(`Toutes les ${keys.size} phrases sont traduites.`);
-  else { console.log(`${missing.length} phrase(s) sans traduction anglaise :\n`); for (const k of missing) console.log(JSON.stringify(k)); process.exitCode = 1; }
+  for (const [lang, name] of [['en', 'anglaise'], ['es', 'espagnole']]) {
+    const dict = JSON.parse(readFileSync(`src/i18n/${lang}.json`, 'utf8'));
+    const missing = [...keys].filter((k) => !(k in dict));
+    if (!missing.length) console.log(`${lang.toUpperCase()} : toutes les ${keys.size} phrases sont traduites.`);
+    else { console.log(`${lang.toUpperCase()} : ${missing.length} phrase(s) sans traduction ${name} :\n`); for (const k of missing) console.log(JSON.stringify(k)); process.exitCode = 1; }
+  }
 }

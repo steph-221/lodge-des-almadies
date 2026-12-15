@@ -15,6 +15,7 @@ export const HOTEL_NAV: HotelNavItem[] = [
   { key: 'events', label: 'Groupes & séminaires', href: '/admin/hotel/groupes/', ready: true, icon: '<circle cx="9" cy="8" r="3.5"/><path d="M2 20c0-4 3-6 7-6s7 2 7 6M17 5a3.5 3.5 0 0 1 0 6M22 20c0-3-1.5-5-4-5.6"/>', help: "Dossiers de groupes, séminaires, devis et feuilles de fonction." },
   { key: 'sheets', label: 'Fiches papier', href: '/admin/hotel/fiches/', ready: true, icon: '<path d="M6 3h9l4 4v14H6zM14 3v5h5M9 13h6M9 17h6"/>', help: "Fiches de ménage papier : impression et validation." },
   { key: 'keys', label: 'Cartes & objets trouvés', href: '/admin/hotel/cartes/', ready: true, icon: '<circle cx="8" cy="12" r="4"/><path d="M12 12h9M18 12v3"/>', help: "Cartes magnétiques et objets trouvés." },
+  { key: 'reports', label: 'Rapports', href: '/admin/hotel/rapports/', ready: true, icon: '<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>', help: "Occupation, délais de traitement et consommation d’articles." },
   { key: 'extras', label: 'Extras', href: '/admin/hotel/extras/', ready: true, icon: '<path d="M12 5v14M5 12h14"/>', help: "Prestations supplémentaires facturables." },
   { key: 'team', label: 'Équipe & réglages', href: '/admin/hotel/equipe/', ready: true, icon: '<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2"/>', help: "Comptes du personnel, droits et réglages." },
 ];
