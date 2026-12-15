@@ -74,7 +74,7 @@ Aucun (déploiement par plateforme).
 aucune
 
 ## Points d'attention
-- Domaine `lodgedesalmadies.com` : ancien site PHP 7.4 (LiteSpeed), DNS « dns-parking.com », pas encore basculé sur Vercel : bascule prévue en janvier 2027.
+- Domaine `lodgedesalmadies.com` : ancien site PHP 7.4 (LiteSpeed), DNS « dns-parking.com » (Hostinger), pas encore basculé : la cible est la VM Oracle 129.151.235.204 (Caddy), bascule prévue en janvier 2027 (docs/MIGRATION_ORACLE.md).
 - Réservations Octorate : https://admin.octorate.com (pas relié au site pour le moment, confirmé le 22/11).
 - Branche Neon par aperçu Vercel : pas en place (registre, étape 5).
 - Alertes WhatsApp (lot 3b) et e-mail du matin : pas encore actifs en production (22/11).

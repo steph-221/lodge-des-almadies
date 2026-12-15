@@ -1,0 +1,14 @@
+node_modules
+dist
+.astro
+.vercel
+.git
+.github
+.claude
+.env
+.data
+deploy/oracle/.env*
+!deploy/oracle/.env.example
+public/img/uploads
+tests
+docs

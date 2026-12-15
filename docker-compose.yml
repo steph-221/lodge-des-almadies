@@ -1,0 +1,25 @@
+# VM Oracle : le site seul. Caddy (déjà installé sur la VM) fait le HTTPS et renvoie vers 127.0.0.1:${LODGE_PORT}.
+# Réglages : deploy/oracle/.env (modèle deploy/oracle/.env.example). Lancement : bash deploy/oracle/install.sh
+name: lodge
+services:
+  site:
+    build:
+      context: .
+      args:
+        LODGE_HOSTS: ${LODGE_HOSTS:-}
+    image: lodge-des-almadies:latest
+    container_name: lodge-site
+    restart: unless-stopped
+    env_file: deploy/oracle/.env
+    ports:
+      - "127.0.0.1:${LODGE_PORT:-4321}:4321"   # seulement depuis la machine (Caddy, cron), jamais depuis Internet
+    volumes:
+      - site-data:/app/.data
+    # Garde de la place pour Dolibarr sur la même VM
+    mem_limit: 768m
+    logging:
+      driver: json-file
+      options: { max-size: "10m", max-file: "3" }
+
+volumes:
+  site-data:
