@@ -4,7 +4,12 @@ import { head, put } from '@vercel/blob';
 import { fmtNumber, getOverridesVersion, makeT, translateTree, type Lang } from './i18n';
 import { loadTranslations } from './translations';
 
-export type Content = typeof defaults;
+// Listes vides dans le JSON par défaut (typées never[]) : forme donnée par l'éditeur public/admin.js.
+type Restaurant = Omit<typeof defaults.restaurant, 'internalLines' | 'menu'> & {
+  internalLines: { label: string; phone: string }[];
+  menu: { title: string; items: { name: string; desc: string; fcfa: number }[] }[];
+};
+export type Content = Omit<typeof defaults, 'restaurant'> & { restaurant: Restaurant };
 
 const BLOB_PATH = 'content/content.json';
 const LOCAL_FILE = '.data/content.json';
