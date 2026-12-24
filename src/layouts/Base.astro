@@ -2,6 +2,7 @@
 import '../styles/global.css';
 import BookButton from '../components/BookButton.astro';
 import { getContent } from '../lib/content';
+import { scriptJson } from '../lib/http';
 import { LANGS, LANG_NAMES, langOf, localePath, makeT, ogLocale, switchPath } from '../lib/i18n';
 interface Props { title: string; description?: string; schema?: object[]; noindex?: boolean; }
 const lang = langOf(Astro.url);
@@ -65,7 +66,7 @@ const graph = [jsonLd, ...schema];
   <link rel="preconnect" href="https://fonts.googleapis.com" /><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Jost:wght@300;400;500&family=Cormorant+Garamond:ital,wght@0,400;1,400&display=swap" rel="stylesheet" />
   <script is:inline>document.documentElement.classList.add('js')</script>
-  <script type="application/ld+json" set:html={JSON.stringify(graph)} />
+  <script type="application/ld+json" set:html={scriptJson(graph)} />
 </head>
 <body>
   <a class="skip" href="#main">{t('Aller au contenu')}</a>

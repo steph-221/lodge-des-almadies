@@ -2,7 +2,7 @@ import { defineMiddleware } from 'astro:middleware';
 import { timingSafeEqual } from 'node:crypto';
 import { COOKIE, sameOrigin } from './lib/auth';
 import { env } from './lib/env';
-import { json } from './lib/http';
+import { json, securityHeaders } from './lib/http';
 import { isProtectedPath, routePolicy } from './lib/hotel/permissions';
 import { loadSession } from './lib/hotel/session';
 
@@ -21,7 +21,7 @@ function cronAuthorized(request: Request): boolean {
 export const onRequest = defineMiddleware(async (ctx, next) => {
   const path = ctx.url.pathname;
   const protectedPath = isProtectedPath(path);
-  if (!protectedPath && !isLoginPage(path)) return next();
+  if (!protectedPath && !isLoginPage(path)) return secured(await next(), false);
 
   if (protectedPath && path.toLowerCase().startsWith('/api/cron')) {
     if (!cronAuthorized(ctx.request)) return json(401, { error: 'unauthorized' });
@@ -46,11 +46,17 @@ export const onRequest = defineMiddleware(async (ctx, next) => {
   try {
     res.headers.set('cache-control', 'no-store');
     res.headers.set('x-robots-tag', 'noindex, nofollow');
-    res.headers.set('referrer-policy', 'no-referrer');
-    res.headers.set('x-frame-options', 'DENY');
-    res.headers.set('x-content-type-options', 'nosniff');
+  } catch {
+    /* en-têtes figés (réponse de redirection) : sans conséquence */
+  }
+  return secured(res, true);
+});
+
+function secured(res: Response, strict: boolean): Response {
+  try {
+    securityHeaders(res.headers, strict);
   } catch {
     /* en-têtes figés (réponse de redirection) : sans conséquence */
   }
   return res;
-});
+}

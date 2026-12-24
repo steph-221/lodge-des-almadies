@@ -1,20 +1,27 @@
 ---
 statut: actif
-maj: 2026-12-15
+maj: 2026-12-24
+prochaine_etape: Passer à Astro 7 et @astrojs/vercel 12 sur une branche dédiée (failles restantes de npm audit), avec vérification complète du site et de l'admin.
+bloque_par:
 ---
 # Avancement — lodge-des-almadies
 
 ## Où on en est
-Le site a été refondu le 05/11. Depuis le 17/11, le module « services hôtel » est construit par lots, fusionnés dans `main` jusqu'au lot 5 (fiches de ménage papier lues par IA, #11, en production le 22/11, migration 0008). Le lot 6 (registre des cartes RFID, objets trouvés, #12, migration 0009) est en production depuis le 22/11, vérifié (pages 302, API 401, tables vides). La lecture réelle d'écriture manuscrite reste à mesurer (pas de clé API ni de fiches réelles). Le plan ne prévoit pas de lot après le 6 ; l'onglet Rapports (occupation, délais, consommation) a été ajouté ensuite, sans migration.
+Le site a été refondu le 05/11. Depuis le 17/11, le module « services hôtel » est construit par lots, fusionnés dans `main` jusqu'au lot 5 (fiches de ménage papier lues par IA, #11, en production le 22/11, migration 0008). Le lot 6 (registre des cartes RFID, objets trouvés, #12, migration 0009) est en production depuis le 22/11, vérifié (pages 302, API 401, tables vides). La lecture réelle d'écriture manuscrite reste à mesurer (pas de clé API ni de fiches réelles). Le plan ne prévoit pas de lot après le 6 ; l'onglet Rapports (occupation, délais, consommation) a été ajouté ensuite, sans migration. Audit de nuit du 24/12 : en-têtes de sécurité sur tout le site, dépendances corrigées sans changement majeur, photos allégées de 65 %, cache des ressources statiques ; reste la montée vers Astro 7.
 
 ## Évolutions proposées
+- Passer à Astro 7 / @astrojs/vercel 12 / @vercel/blob 3 (failles d'Astro 5 non exploitables aujourd'hui, mais plus corrigées).
+- Fixer une durée de conservation des noms de clients (séjours) et du journal d'audit, puis une purge automatique (RGPD).
 - Ajouter `ANTHROPIC_API_KEY` sur Vercel, puis mesurer la lecture des fiches sur 10 fiches réelles et fixer le modèle (`SHEETS_MODEL`).
 - Vérifier en production les alertes WhatsApp (lot 3b), l'e-mail du matin et les impressions A4 réelles.
-- Faire une matinée d'essai complète avec une femme de chambre avant de généraliser.
 - Installer le site sur la VM Oracle (Caddy) puis basculer le domaine lodgedesalmadies.com vers la VM (docs/MIGRATION_ORACLE.md).
-- Créer la branche Neon par aperçu Vercel.
 
 ## Journal
+### 2026-12-24 (audit de nuit)
+- En-têtes de sécurité posés par le middleware sur toutes les pages (nosniff, X-Frame-Options, CSP `frame-ancestors`/`object-src`/`base-uri`, Referrer-Policy, Permissions-Policy) ; l'espace protégé garde sa version stricte (`src/lib/http.ts`, `src/middleware.ts`, test `tests/security-headers.test.ts`).
+- JSON des balises `<script>` échappé (`scriptJson`, JSON-LD de `Base.astro` et `contact.astro`) ; nom du formulaire de contact ramené sur une ligne.
+- `npm audit fix` sans changement majeur (vite, cross-spawn, tar…) ; 40 photos recompressées (12,6 Mo → 4,4 Mo, mêmes dimensions) ; cache navigateur `/_astro/` (1 an) et `/img/` (1 jour) dans `vercel.json`.
+- Redirections anglaises en double retirées d'`astro.config.mjs` (collision signalée par Astro).
 ### 2026-12-15
 - Hébergement sur la VM Oracle existante (celle de Dolibarr), derrière son Caddy au lieu de Cloudflare Tunnel : `deploy/oracle/install.sh` (idempotent : place disque, image Alpine, migrations, bloc Caddy balisé validé avant rechargement), guide `docs/MIGRATION_ORACLE.md`. Neon et Vercel Blob inchangés. `pg` passe en dépendance d'exécution (migrations depuis l'image). Vercel reste la production jusqu'à la bascule.
 ### 2026-12-08
