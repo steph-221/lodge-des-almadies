@@ -1,6 +1,7 @@
 ---
 import Base from '../layouts/Base.astro';
 import { getContent, imgSrc } from '../lib/content';
+import { scriptJson } from '../lib/http';
 import { langOf, localePath, makeT } from '../lib/i18n';
 const lang = langOf(Astro.url);
 const t = makeT(lang);
@@ -66,7 +67,7 @@ const msgs = {
     </div>
   </div></section>
   {sitekey && <script is:inline src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>}
-  <script type="application/json" id="i18n" set:html={JSON.stringify(msgs).replace(/</g, '\u003c')}></script>
+  <script type="application/json" id="i18n" set:html={scriptJson(msgs)}></script>
   <script is:inline>
     (function () {
       var m = JSON.parse(document.getElementById('i18n').textContent);

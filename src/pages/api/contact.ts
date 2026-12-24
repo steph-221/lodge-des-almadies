@@ -33,7 +33,7 @@ export const POST: APIRoute = async ({ request, clientAddress }) => {
   if (!verify.success) return json(400, { error: 'captcha', message: 'Vérification anti-spam échouée, merci de réessayer.' });
 
   const objet = LABEL[clean(d.objet, 20)] ? clean(d.objet, 20) : 'autre';
-  const nom = clean(d.nom, 120);
+  const nom = clean(d.nom, 120).replace(/\s+/g, ' '); // une seule ligne : il entre dans l'objet du courriel
   const email = clean(d.email, 160);
   const message = clean(d.message, 3000);
   if (!nom || !message || !/^[^\s@<>]+@[^\s@<>]+\.[^\s@<>]+$/.test(email)) {
