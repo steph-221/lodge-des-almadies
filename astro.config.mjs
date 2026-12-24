@@ -12,6 +12,10 @@ export default defineConfig({
   site: 'https://lodgedesalmadies.com',
   output: 'server',
   adapter,
+  // Astro 7 : on garde la compression HTML d'Astro 6 (le défaut 'jsx' supprime les espaces entre éléments en ligne).
+  compressHTML: true,
+  // Astro 7 / Vite 8 : sans cible, Lightning CSS retire -webkit-backdrop-filter (Safari et iOS avant 18).
+  vite: { build: { cssTarget: ['chrome111', 'edge111', 'firefox114', 'safari16.4', 'ios16.4'] } },
   // Derrière Caddy (VM Oracle) le serveur Node voit du HTTP interne : on déclare les noms publics de confiance pour
   // qu'Astro lise X-Forwarded-Proto/Host (sinon les formulaires sont refusés et les cookies perdent « Secure »).
   // LODGE_HOSTS (liste séparée par des virgules) est passé au build par deploy/oracle/install.sh.
