@@ -26,7 +26,7 @@ Site de l'hôtel Lodge des Almadies (Dakar), avec un module « services hôtel �
 - Chaîne : local → GitHub → Vercel (aperçu par branche) ; Neon `lodge-des-almadies`
 
 ## Stack
-- Astro `^5.0.0`
+- Astro `^7.5.3` (adaptateurs @astrojs/vercel 12, @astrojs/node 11 ; Vite 8 ; Node ≥ 22.23.4)
 
 ## Hébergement & déploiement
 - Hébergeur : Vercel, Neon

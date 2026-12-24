@@ -18,12 +18,12 @@
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^1.12.0",
-    "@astrojs/node": "^9.5.5",
-    "@astrojs/sitemap": "^3.2.1",
-    "@astrojs/vercel": "^9.0.5",
+    "@astrojs/node": "^11.2.2",
+    "@astrojs/sitemap": "^3.7.8",
+    "@astrojs/vercel": "^12.0.3",
     "@neondatabase/serverless": "^1.2.1",
-    "@vercel/blob": "^2.8.2",
-    "astro": "^5.0.0",
+    "@vercel/blob": "^3.0.1",
+    "astro": "^7.5.3",
     "pg": "^8.23.1",
     "qrcode-generator": "^2.0.4"
   },
@@ -31,6 +31,18 @@
     "vitest": "^5.1.0"
   },
   "engines": {
-    "node": ">=22.18"
+    "node": ">=22.23.4"
+  },
+  "overrides": {
+    "@vercel/routing-utils": {
+      "path-to-regexp": "6.3.0"
+    },
+    "@mapbox/node-pre-gyp": {
+      "tar": "^8.2.0"
+    },
+    "svgo": {
+      "css-select": "^7.0.0",
+      "css-what": "^8.1.0"
+    }
   }
 }
