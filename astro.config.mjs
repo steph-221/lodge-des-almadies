@@ -32,7 +32,6 @@ export default defineConfig({
     '/en/tarifs/': '/en/rates/',
     '/en/tarifs/seminaire/': '/en/rates/meetings-events/',
     '/en/seminaires/': '/en/meetings-events/',
-    '/en/chambres/[slug]': '/en/rooms/[slug]/',
     '/en/galerie/': '/en/gallery/',
   },
 });

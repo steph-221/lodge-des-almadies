@@ -10,7 +10,6 @@ bloque_par:
 Le site a été refondu le 05/11. Depuis le 17/11, le module « services hôtel » est construit par lots, fusionnés dans `main` jusqu'au lot 5 (fiches de ménage papier lues par IA, #11, en production le 22/11, migration 0008). Le lot 6 (registre des cartes RFID, objets trouvés, #12, migration 0009) est en production depuis le 22/11, vérifié (pages 302, API 401, tables vides). La lecture réelle d'écriture manuscrite reste à mesurer (pas de clé API ni de fiches réelles). Le plan ne prévoit pas de lot après le 6 ; l'onglet Rapports (occupation, délais, consommation) a été ajouté ensuite, sans migration. Audit de nuit du 24/12 : en-têtes de sécurité sur tout le site, dépendances corrigées sans changement majeur, photos allégées de 65 %, cache des ressources statiques. Montée vers Astro 7 en pull request (24/12), à tester par STEPH avant fusion.
 
 ## Évolutions proposées
-- Corriger la redirection `/en/chambres/<type>` sans « / » final, qui envoie vers `/en/rooms/[slug]/` littéral sur Vercel (bug de l'adaptateur, déjà en production avant Astro 7 ; la forme avec « / » fonctionne).
 - Corriger les 8 erreurs de typage de `src/pages/restaurant.astro` (`astro check`, présentes avant la montée).
 - Fixer une durée de conservation des noms de clients (séjours) et du journal d'audit, puis une purge automatique (RGPD).
 - Ajouter `ANTHROPIC_API_KEY` sur Vercel, puis mesurer la lecture des fiches sur 10 fiches réelles et fixer le modèle (`SHEETS_MODEL`).
@@ -23,6 +22,7 @@ Le site a été refondu le 05/11. Depuis le 17/11, le module « services hôtel 
 - Faille x-astro-path fermée (en-tête ignoré sans le secret du build, testé sur la fonction construite). Overrides limités aux outils de build (path-to-regexp, tar, css-select/css-what de svgo).
 - `astro.config.mjs` : `compressHTML: true` (garde les espaces d'Astro 6) et `vite.build.cssTarget` (garde `-webkit-backdrop-filter` pour Safari/iOS < 18). `engines.node` ≥ 22.23.4.
 - Vérifié en local (Node) contre Astro 5 : 66 adresses (statuts, redirections FR/EN/ES, HTML), captures 390 px et 1366 px identiques au pixel près, connexion de secours et déconnexion. `/sitemap.xml/` (avec « / ») répond désormais 404 (changement d'Astro 6).
+- Redirection `/en/chambres/<type>` corrigée : sans « / » final, Vercel renvoyait vers `/en/rooms/[slug]/` en toutes lettres (règle statique de l'adaptateur). Elle passe par une route serveur (`src/pages/en/chambres/[slug].ts`), avec ou sans « / ».
 ### 2026-12-24 (audit de nuit)
 - En-têtes de sécurité posés par le middleware sur toutes les pages (nosniff, X-Frame-Options, CSP `frame-ancestors`/`object-src`/`base-uri`, Referrer-Policy, Permissions-Policy) ; l'espace protégé garde sa version stricte (`src/lib/http.ts`, `src/middleware.ts`, test `tests/security-headers.test.ts`).
 - JSON des balises `<script>` échappé (`scriptJson`, JSON-LD de `Base.astro` et `contact.astro`) ; nom du formulaire de contact ramené sur une ligne.
